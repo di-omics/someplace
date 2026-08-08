@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Someplace: a voice companion inside a generated world. Hack with VoiceOS, Aug 9 2026.">
+<title>Someplace | a companion and a world</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: light-dark(#202421, #e8eae7);
+    --muted: light-dark(#69706b, #a8aea9);
+    --line: light-dark(#daddda, #394039);
+    --paper: light-dark(#f6f7f5, #141513);
+    --surface: light-dark(#ffffff, #1d201c);
+    --soft: light-dark(#eef0ee, #252925);
+    --green: light-dark(#72b94a, #8fd06a);
+    --green-dark: light-dark(#2f6638, #a6dc86);
+    --green-soft: light-dark(#eaf3e7, #22301f);
+    --lime: #b7dc8c;
+    --amber: light-dark(#9b701b, #dda943);
+    --amber-soft: light-dark(#f7f0e0, #302817);
+    --red: light-dark(#a33b2a, #ef8a74);
+    --red-soft: light-dark(#f8ebe8, #321f1b);
+    --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; }
+  .shell { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    backdrop-filter: blur(14px);
+  }
+  .header-row {
+    min-height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    background: var(--green-soft);
+    border: 1px solid color-mix(in srgb, var(--green) 42%, var(--line));
+    border-radius: 12px;
+  }
+  .brand-mark svg { display: block; }
+  .brand-copy { min-width: 0; line-height: 1.2; }
+  .brand-copy b { display: block; font-size: 18px; letter-spacing: -.02em; }
+  .brand-copy small {
+    display: block;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vision-tag {
+    margin-left: auto;
+    padding: 6px 10px;
+    color: var(--green-dark);
+    background: var(--green-soft);
+    border: 1px solid color-mix(in srgb, var(--green) 42%, var(--line));
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .hero {
+    padding: 54px 0 34px;
+    border-bottom: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 86% 12%, color-mix(in srgb, var(--green) 22%, transparent), transparent 28%),
+      linear-gradient(180deg, color-mix(in srgb, var(--surface) 72%, transparent), transparent);
+  }
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 13px;
+    color: var(--green-dark);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent);
+  }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 {
+    max-width: 930px;
+    margin-bottom: 15px;
+    font-size: clamp(2rem, 4vw, 3.35rem);
+    line-height: 1.02;
+    letter-spacing: -.052em;
+    text-wrap: balance;
+  }
+  h1 em { font-style: normal; color: var(--green-dark); }
+  .lede {
+    max-width: 830px;
+    margin-bottom: 19px;
+    color: color-mix(in srgb, var(--ink) 82%, var(--muted));
+    font-size: 17px;
+    text-wrap: pretty;
+  }
+  .facts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fact {
+    padding: 6px 10px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .fact b { color: var(--green-dark); font-weight: 700; }
+
+  section { padding: 40px 0; border-bottom: 1px solid var(--line); }
+  .section-head {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  h2 {
+    margin-bottom: 0;
+    font-size: clamp(1.35rem, 2.4vw, 1.82rem);
+    line-height: 1.12;
+    letter-spacing: -.035em;
+  }
+  .meta {
+    flex: 0 0 auto;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  /* ---- interactive scene ---- */
+  .mood-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .mood-chip {
+    padding: 8px 14px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .2s, background .2s, border-color .2s;
+  }
+  .mood-chip:hover { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+  .mood-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .mood-chip[aria-pressed="true"] {
+    color: var(--green-dark);
+    background: var(--green-soft);
+    border-color: color-mix(in srgb, var(--green) 42%, var(--line));
+  }
+  .plan-frame {
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .scene-stage {
+    /* scene material: flat cartoon colors, tuned per mood and theme */
+    --sky: light-dark(#c9dfe8, #232d36);
+    --sun: light-dark(#f0c968, #e6e8de);
+    --sun-halo: light-dark(#f0c968, #e6e8de);
+    --cloud: light-dark(#ffffff, #37414b);
+    --hill-far: light-dark(#a9cf8d, #273c25);
+    --hill-mid: light-dark(#8bc169, #2f4a29);
+    --meadow: light-dark(#78b354, #37552e);
+    --path-c: light-dark(#e6d9b8, #57503b);
+    --stream-c: light-dark(#9ec7d8, #34505e);
+    --stream-hi: light-dark(#d7eaf2, #4a6b7c);
+    --wall: light-dark(#f2ede2, #4a473d);
+    --roof: light-dark(#b06a45, #6e4530);
+    --window-c: light-dark(#8fa3ab, #2c3437);
+    --trunk: light-dark(#8a6a4a, #4a3b2c);
+    --leaf: light-dark(#5f9e44, #2c4a26);
+    --skin: light-dark(#e8c19a, #c9a377);
+    --jacket: light-dark(#c98d4e, #a8763f);
+    --legs-c: light-dark(#4a5049, #333833);
+    --buddy: light-dark(#a6ce7d, #7fae58);
+    --buddy-ink: light-dark(#2f4a24, #1d2f16);
+    --bubble-bg: light-dark(#ffffff, #262b26);
+    --shadow: light-dark(#5c8a42, #1c2a18);
+    --star: light-dark(rgba(155, 112, 27, 0), rgba(232, 234, 231, 0));
+    --kite: light-dark(#d96f4e, #ef8a74);
+    display: block;
+  }
+  .scene-stage[data-mood="rough"] {
+    --sky: light-dark(#e2c9a0, #1b2027);
+    --sun: light-dark(#dd9c50, #c8ccc2);
+    --sun-halo: light-dark(#dd9c50, #c8ccc2);
+    --cloud: light-dark(#f2e3cd, #2c333d);
+    --hill-far: light-dark(#a3b97e, #1f3220);
+    --hill-mid: light-dark(#84a45e, #263e23);
+    --meadow: light-dark(#6f954e, #2c4527);
+    --stream-c: light-dark(#b3b898, #2c4350);
+    --stream-hi: light-dark(#e3dcbc, #3e5a68);
+    --window-c: light-dark(#f2c76a, #ffd97a);
+    --star: light-dark(rgba(155, 112, 27, .35), rgba(232, 234, 231, .85));
+  }
+  .scene-stage[data-mood="adventure"] {
+    --sky: light-dark(#bde2ee, #24333e);
+    --sun: light-dark(#f4d054, #eef0e4);
+    --hill-far: light-dark(#9ed07e, #2b4527);
+    --hill-mid: light-dark(#7cc257, #34542c);
+    --meadow: light-dark(#68b23f, #3d6132);
+  }
+  .scene-stage svg { display: block; width: 100%; height: auto; }
+  .scene-stage svg * { transition: fill .9s ease, opacity .9s ease, transform 1.2s ease; }
+  .sun-group { transform: translate(0, 0); }
+  .scene-stage[data-mood="rough"] .sun-group { transform: translate(-52px, 46px); }
+  .scene-stage[data-mood="adventure"] .sun-group { transform: translate(10px, -14px); }
+  .kite { opacity: 0; }
+  .scene-stage[data-mood="adventure"] .kite { opacity: 1; }
+  .stars circle { fill: var(--star); }
+  .cloud-a { animation: drift 14s ease-in-out infinite alternate; }
+  .cloud-b { animation: drift 18s ease-in-out infinite alternate-reverse; }
+  @keyframes drift { from { transform: translateX(0); } to { transform: translateX(34px); } }
+  .stream-hi-dash { animation: shimmer 7s linear infinite; }
+  @keyframes shimmer { to { stroke-dashoffset: -168; } }
+  .bubble-text {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+  .scene-note {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .scene-note .k {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--green-dark);
+  }
+
+  /* ---- flow ---- */
+  .flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+  .flow-step { min-width: 0; padding-top: 9px; border-top: 2px solid var(--green); }
+  .flow-step span {
+    display: block;
+    color: var(--green-dark);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .flow-step b { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .flow-step p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+  /* ---- stations ---- */
+  .people-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .station {
+    min-width: 0;
+    padding: 15px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+  }
+  .station .state {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--green-dark);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .station h3 { margin-bottom: 6px; font-size: 16px; line-height: 1.25; letter-spacing: -.015em; }
+  .station p { margin-bottom: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .station.ship { border-top: 3px solid var(--green); }
+  .station.stretch { border-top: 3px solid var(--amber); }
+  .station.stretch .state { color: var(--amber); }
+  .station.skip { border-top: 3px solid var(--red); }
+  .station.skip .state { color: var(--red); }
+
+  /* ---- control rail ---- */
+  .control-rail {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    margin-bottom: 14px;
+    padding: 16px 18px;
+    color: var(--paper);
+    background: var(--ink);
+    border-radius: 16px;
+  }
+  .control-step { position: relative; min-width: 0; padding: 0 22px 0 0; }
+  .control-step span {
+    display: block;
+    color: var(--lime);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .control-step b { display: block; margin-top: 3px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .control-step:nth-child(-n + 4)::after {
+    content: "\2192";
+    position: absolute;
+    top: 2px;
+    right: 8px;
+    color: color-mix(in srgb, var(--lime) 75%, transparent);
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .control-contract {
+    grid-column: 1 / -1;
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--paper) 22%, transparent);
+    color: color-mix(in srgb, var(--paper) 82%, transparent);
+    font-size: 12.5px;
+  }
+  .control-contract code {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--green-dark);
+    background: var(--green-soft);
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+
+  .guard-line span:last-child { color: var(--muted); text-align: right; }
+  .guard-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 2px solid var(--red);
+    color: var(--red);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  footer { padding: 26px 0 44px; color: var(--muted); font-size: 12.5px; }
+  footer .sig { margin-top: 4px; font-family: var(--mono); font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud-a, .cloud-b, .stream-hi-dash { animation: none; }
+    .scene-stage svg * { transition: none; }
+  }
+
+  @media (max-width: 960px) {
+    .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+
+  @media (max-width: 620px) {
+    .shell { width: min(100% - 24px, 1120px); }
+    .hero { padding: 40px 0 28px; }
+    .section-head { align-items: flex-start; flex-direction: column; gap: 6px; }
+    .brand-copy small { max-width: 46vw; }
+    .flow { grid-template-columns: 1fr; }
+    .people-grid { grid-template-columns: 1fr; }
+    .control-rail { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
+    .control-step { padding: 0 0 10px 13px; border-left: 2px solid var(--lime); }
+    .control-step:nth-child(-n + 4)::after { display: none; }
+    .guard-line { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .guard-line span:last-child { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="shell header-row">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3 5.5C3 4.1 4.1 3 5.5 3h15C21.9 3 23 4.1 23 5.5v10c0 1.4-1.1 2.5-2.5 2.5H10l-4.5 4v-4h-.5A2.5 2.5 0 0 1 3 15.5v-10Z" style="fill: var(--surface); stroke: var(--green-dark);" stroke-width="1.6"/>
+          <circle cx="17.5" cy="8.5" r="2.2" style="fill: var(--amber);"/>
+          <path d="M5.5 15c2.2-3.4 4.6-3.4 6.4-1.2 1.5-2 3.6-2 5.6.4l3 .8H5.5Z" style="fill: var(--green);"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <b>Someplace</b>
+        <small>a companion and a world · working title</small>
+      </div>
+    </div>
+    <span class="vision-tag">Hack with VoiceOS · Aug 9 · Frontier Tower</span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="shell">
+    <div class="eyebrow">Someplace · a voice companion in a generated world</div>
+    <h1>Loneliness is a voice problem. Comfort is a <em>place</em> problem.</h1>
+    <p class="lede">
+      Someplace is a companion you talk to inside a world you made. Say where you want to be,
+      and sixty seconds later you are there: walking, talking, clearing your head with someone
+      who remembers you. Not a chatbot with a face. A place you go.
+    </p>
+    <div class="facts">
+      <span class="fact">Voice by <b>VoiceOS</b>, real time</span>
+      <span class="fact"><b>60 seconds</b> from lonely to inside your world</span>
+      <span class="fact"><b>Cartoon-first</b> on purpose</span>
+      <span class="fact">For <b>kids to grandparents</b></span>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <h2>Tell the world how you feel.</h2>
+      <span class="meta">The pitch in one interaction</span>
+    </div>
+    <div class="mood-row" role="group" aria-label="Choose a mood">
+      <button class="mood-chip" data-mood="clear" aria-pressed="true">Clear my head</button>
+      <button class="mood-chip" data-mood="rough" aria-pressed="false">Rough week</button>
+      <button class="mood-chip" data-mood="adventure" aria-pressed="false">Adventure</button>
+    </div>
+    <div class="plan-frame">
+      <div class="scene-stage" id="stage" data-mood="clear">
+        <svg viewBox="0 0 960 440" role="img" aria-label="A cartoon English countryside. A person and their round companion walk a path past a stream toward a cottage on the hill. The scenery shifts with the mood you pick.">
+          <rect x="0" y="0" width="960" height="440" fill="var(--sky)"/>
+
+          <g class="stars">
+            <circle cx="120" cy="52" r="2.2"/>
+            <circle cx="220" cy="92" r="1.6"/>
+            <circle cx="410" cy="48" r="1.8"/>
+            <circle cx="560" cy="86" r="1.5"/>
+            <circle cx="660" cy="40" r="2"/>
+            <circle cx="880" cy="70" r="1.7"/>
+          </g>
+
+          <g class="sun-group">
+            <circle cx="760" cy="92" r="52" fill="var(--sun-halo)" opacity=".18"/>
+            <circle cx="760" cy="92" r="33" fill="var(--sun)"/>
+          </g>
+
+          <g class="cloud-a" fill="var(--cloud)" opacity=".92">
+            <ellipse cx="205" cy="86" rx="52" ry="17"/>
+            <ellipse cx="240" cy="74" rx="34" ry="14"/>
+            <ellipse cx="172" cy="76" rx="26" ry="11"/>
+          </g>
+          <g class="cloud-b" fill="var(--cloud)" opacity=".82">
+            <ellipse cx="520" cy="128" rx="44" ry="14"/>
+            <ellipse cx="549" cy="118" rx="27" ry="11"/>
+          </g>
+
+          <g class="kite">
+            <polygon points="836,128 858,150 836,176 814,150" fill="var(--kite)"/>
+            <path d="M836 176 C 828 196, 846 206, 836 226" fill="none" stroke="var(--kite)" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <ellipse cx="180" cy="470" rx="470" ry="200" fill="var(--hill-far)"/>
+          <ellipse cx="770" cy="490" rx="530" ry="215" fill="var(--hill-far)"/>
+          <ellipse cx="420" cy="545" rx="560" ry="245" fill="var(--hill-mid)"/>
+          <ellipse cx="905" cy="560" rx="430" ry="255" fill="var(--hill-mid)"/>
+
+          <g class="cottage">
+            <rect x="618" y="268" width="76" height="46" rx="3" fill="var(--wall)"/>
+            <polygon points="610,270 656,236 702,270" fill="var(--roof)"/>
+            <rect x="672" y="240" width="10" height="20" fill="var(--roof)"/>
+            <rect x="631" y="282" width="15" height="15" rx="2" fill="var(--window-c)" class="window"/>
+            <rect x="663" y="280" width="18" height="34" rx="2" fill="var(--trunk)"/>
+          </g>
+
+          <g class="tree">
+            <rect x="243" y="288" width="10" height="30" rx="3" fill="var(--trunk)"/>
+            <circle cx="248" cy="272" r="26" fill="var(--leaf)"/>
+            <circle cx="230" cy="284" r="17" fill="var(--leaf)"/>
+            <circle cx="266" cy="284" r="16" fill="var(--leaf)"/>
+          </g>
+          <g class="tree">
+            <rect x="756" y="292" width="8" height="22" rx="3" fill="var(--trunk)"/>
+            <circle cx="760" cy="282" r="18" fill="var(--leaf)"/>
+          </g>
+
+          <ellipse cx="480" cy="565" rx="720" ry="235" fill="var(--meadow)"/>
+
+          <path d="M 700 330 C 636 352, 556 362, 496 382 C 438 402, 398 418, 356 444"
+                fill="none" stroke="var(--stream-c)" stroke-width="26" stroke-linecap="round"/>
+          <path class="stream-hi-dash" d="M 696 334 C 634 355, 556 366, 498 386 C 442 405, 404 420, 366 442"
+                fill="none" stroke="var(--stream-hi)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="22 34"/>
+
+          <path d="M 140 448 C 232 404, 330 382, 434 364 C 524 349, 574 342, 640 330"
+                fill="none" stroke="var(--path-c)" stroke-width="30" stroke-linecap="round"/>
+
+          <ellipse cx="303" cy="416" rx="34" ry="7" fill="var(--shadow)" opacity=".35"/>
+          <ellipse cx="358" cy="424" rx="36" ry="7" fill="var(--shadow)" opacity=".35"/>
+
+          <g class="person">
+            <circle cx="300" cy="352" r="13" fill="var(--skin)"/>
+            <rect x="287" y="366" width="26" height="38" rx="13" fill="var(--jacket)"/>
+            <rect x="291" y="398" width="8" height="17" rx="4" fill="var(--legs-c)"/>
+            <rect x="303" y="398" width="8" height="17" rx="4" fill="var(--legs-c)"/>
+          </g>
+
+          <g class="buddy">
+            <circle cx="358" cy="372" r="8" fill="var(--buddy)" transform="rotate(-24 358 372)"/>
+            <circle cx="376" cy="372" r="8" fill="var(--buddy)" transform="rotate(24 376 372)"/>
+            <circle cx="366" cy="396" r="27" fill="var(--buddy)"/>
+            <circle cx="357" cy="391" r="2.6" fill="var(--buddy-ink)"/>
+            <circle cx="374" cy="391" r="2.6" fill="var(--buddy-ink)"/>
+            <path d="M 358 401 Q 366 408 374 401" fill="none" stroke="var(--buddy-ink)" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          <g class="bubble">
+            <rect x="398" y="296" width="322" height="60" rx="14" fill="var(--bubble-bg)" stroke="var(--line)"/>
+            <polygon points="416,354 442,354 402,384" fill="var(--bubble-bg)"/>
+            <text class="bubble-text" x="559" y="321" text-anchor="middle">
+              <tspan id="line1" x="559">Big sky today.</tspan>
+              <tspan id="line2" x="559" dy="20">Want to walk down to the stream?</tspan>
+            </text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="scene-note">
+      <span><span class="k">This page is the pitch:</span> same loop live on Sunday, with your voice instead of buttons.</span>
+      <span><span class="k">Rough week?</span> The sky softens and the companion moves closer. The world listens too.</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <h2>How it feels.</h2>
+      <span class="meta">One loop · say it, see it, walk it</span>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <span>01 · Say it</span>
+        <b>"Take me somewhere green."</b>
+        <p>Name a place, or let your companion pick one for the day you've had.</p>
+      </div>
+      <div class="flow-step">
+        <span>02 · It appears</span>
+        <b>Your world, your style</b>
+        <p>Cartoon or painterly, in one locked style. Built out loud while you watch.</p>
+      </div>
+      <div class="flow-step">
+        <span>03 · Walk and talk</span>
+        <b>A companion beside you</b>
+        <p>Real-time voice. No typing, no menus, no screens to learn.</p>
+      </div>
+      <div class="flow-step">
+        <span>04 · It listens</span>
+        <b>The world responds</b>
+        <p>Rough week? The light goes low and the path turns toward the stream.</p>
+      </div>
+      <div class="flow-step">
+        <span>05 · It remembers</span>
+        <b>Tomorrow it asks</b>
+        <p>About the things you told it: how the talk went, whether your sister called back.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <h2>Who walks here.</h2>
+      <span class="meta">Ages six to ninety-six</span>
+    </div>
+    <div class="people-grid">
+      <div class="station">
+        <span class="state">Bedtime mode</span>
+        <h3>The eight-year-old</h3>
+        <p>Builds a universe out loud instead of scrolling one. Parents set the walls of the world; imagination does the rest.</p>
+      </div>
+      <div class="station">
+        <span class="state">11 pm decompress</span>
+        <h3>The one who works too much</h3>
+        <p>Home late, still wired, nobody awake. Twenty minutes somewhere quiet with someone who asks about your day. Then sleep.</p>
+      </div>
+      <div class="station">
+        <span class="state">A daily walk</span>
+        <h3>The grandparent</h3>
+        <p>Nothing to learn and nothing to type. A warm voice that shows up every day, remembers the stories, and never rushes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <h2>How it works.</h2>
+      <span class="meta">Voice is VoiceOS's job · ours is the scene directive</span>
+    </div>
+    <div class="control-rail">
+      <div class="control-step">
+        <span>01 · Listen</span>
+        <b>VoiceOS streams the conversation in real time</b>
+      </div>
+      <div class="control-step">
+        <span>02 · Think</span>
+        <b>One agent returns the spoken reply plus a scene directive</b>
+      </div>
+      <div class="control-step">
+        <span>03 · Render</span>
+        <b>Crossfade pre-made scenes; generate new places on request</b>
+      </div>
+      <div class="control-step">
+        <span>04 · Mask</span>
+        <b>Latency becomes guided imagery: "close your eyes, we're over the hill"</b>
+      </div>
+      <div class="control-step">
+        <span>05 · Remember</span>
+        <b>Memory across visits opens the next conversation</b>
+      </div>
+      <p class="control-contract">
+        Every turn, the companion returns two things: what it says, and what the scene should be,
+        as <code>{ location, mood, time_of_day }</code>. The frontend just renders state. That one
+        contract is the whole demo, and it is buildable in a day.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shell">
+    <div class="section-head">
+      <h2>Sunday, scoped honestly.</h2>
+      <span class="meta">Demos at 6 · ship beats vision</span>
+    </div>
+    <div class="people-grid">
+      <div class="station ship">
+        <span class="state">Ship</span>
+        <h3>Ten scenes, one arc</h3>
+        <p>Pre-generated cartoon scenes in one locked style. Crossfades, ambient birdsong, and one scripted emotional beat that lands.</p>
+      </div>
+      <div class="station stretch">
+        <span class="state">Stretch</span>
+        <h3>Live scene generation</h3>
+        <p>Locked style prompt, the latency hidden inside the companion narrating the walk over the hill.</p>
+      </div>
+      <div class="station skip">
+        <span class="state">Skip</span>
+        <h3>Real-time video and 3D</h3>
+        <p>That way lies a 7 pm demo of a loading spinner. Not this Sunday. Not for these judges.</p>
+      </div>
+    </div>
+    <div class="guard-line">
+      <span>Demo rule · record the backup video before 5 pm</span>
+      <span>Venue wifi eats live voice demos</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="shell">
+    <div>Working title. If a better name lands on you, say it out loud. The app would hear it.</div>
+    <div class="sig">Di · Hack with VoiceOS · Frontier Tower, San Francisco · Sunday, Aug 9, 2026</div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var stage = document.getElementById('stage');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.mood-chip'));
+    var l1 = document.getElementById('line1');
+    var l2 = document.getElementById('line2');
+    var lines = {
+      clear: ['Big sky today.', 'Want to walk down to the stream?'],
+      rough: ['We can just walk.', "You don't have to say anything."],
+      adventure: ['Race you to the top', 'of that hill!']
+    };
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var mood = chip.getAttribute('data-mood');
+        stage.setAttribute('data-mood', mood);
+        chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+        l1.textContent = lines[mood][0];
+        l2.textContent = lines[mood][1];
+      });
+    });
+  })();
+</script>
+</body>
+</html>

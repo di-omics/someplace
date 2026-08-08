@@ -17,7 +17,7 @@
     --green: light-dark(#72b94a, #8fd06a);
     --green-dark: light-dark(#2f6638, #a6dc86);
     --green-soft: light-dark(#eaf3e7, #22301f);
-    --lime: #b7dc8c;
+    --lime: light-dark(#b7dc8c, #2f6638);
     --amber: light-dark(#9b701b, #dda943);
     --amber-soft: light-dark(#f7f0e0, #302817);
     --red: light-dark(#a33b2a, #ef8a74);
@@ -247,12 +247,13 @@
   .scene-stage[data-mood="adventure"] {
     --sky: light-dark(#bde2ee, #24333e);
     --sun: light-dark(#f4d054, #eef0e4);
+    --sun-halo: light-dark(#f4d054, #eef0e4);
     --hill-far: light-dark(#9ed07e, #2b4527);
     --hill-mid: light-dark(#7cc257, #34542c);
     --meadow: light-dark(#68b23f, #3d6132);
   }
   .scene-stage svg { display: block; width: 100%; height: auto; }
-  .scene-stage svg * { transition: fill .9s ease, opacity .9s ease, transform 1.2s ease; }
+  .scene-stage svg * { transition: fill .9s ease, stroke .9s ease, opacity .9s ease, transform 1.2s ease; }
   .sun-group { transform: translate(0, 0); }
   .scene-stage[data-mood="rough"] .sun-group { transform: translate(-52px, 46px); }
   .scene-stage[data-mood="adventure"] .sun-group { transform: translate(10px, -14px); }
@@ -417,6 +418,7 @@
     .control-rail { grid-template-columns: 1fr; gap: 10px; padding: 16px; }
     .control-step { padding: 0 0 10px 13px; border-left: 2px solid var(--lime); }
     .control-step:nth-child(-n + 4)::after { display: none; }
+    .vision-tag { display: none; }
     .guard-line { align-items: flex-start; flex-direction: column; gap: 4px; }
     .guard-line span:last-child { text-align: left; }
   }
@@ -537,8 +539,11 @@
                 fill="none" stroke="var(--stream-hi)" stroke-width="4" stroke-linecap="round"
                 stroke-dasharray="10 18" opacity=".55"/>
 
-          <path d="M 140 448 C 232 404, 330 382, 434 364 C 524 349, 574 342, 640 330"
+          <path d="M 140 448 C 232 404, 330 382, 434 364 C 500 353, 540 356, 574 360"
                 fill="none" stroke="var(--path-c)" stroke-width="30" stroke-linecap="round"/>
+          <rect x="576" y="344" width="48" height="14" rx="7" fill="var(--trunk)" transform="rotate(-9 600 351)"/>
+          <path d="M 624 344 C 640 336, 652 328, 664 318"
+                fill="none" stroke="var(--path-c)" stroke-width="16" stroke-linecap="round"/>
 
           <ellipse cx="303" cy="416" rx="34" ry="7" fill="var(--shadow)" opacity=".35"/>
           <ellipse cx="358" cy="424" rx="36" ry="7" fill="var(--shadow)" opacity=".35"/>

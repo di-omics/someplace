@@ -49,7 +49,7 @@ nothing changed on the day.
 
 Splats are static; the emotional response is a render-layer job: color grade
 plus exposure plus fog in the Spark/three.js pass, audio crossfade, and the
-companion moving closer. Same scene directive contract drives all three.
+companion moving closer. Same scene directive contract drives all 3.
 
 ## Demo rules
 

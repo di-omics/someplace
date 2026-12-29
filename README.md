@@ -5,7 +5,7 @@ A voice companion inside a generated world.
 Built for Hack with VoiceOS (Frontier Tower, San Francisco, Sunday Aug 9 2026).
 
 Status: a concept page written on Aug 8 2026, the day before the hackathon. The
-plan in [PLAN.md](PLAN.md) is from that day: its prices and vendor dates were
+plan in [PLAN.md](PLAN.md) is from that day: its prices and latencies were
 checked on Aug 8 2026 and are not kept up to date. The companion itself is not
 in this repo.
 

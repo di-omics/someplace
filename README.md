@@ -4,8 +4,10 @@ A voice companion inside a generated world.
 
 Built for Hack with VoiceOS (Frontier Tower, San Francisco, Sunday Aug 9 2026).
 
-Status: concept and pitch page, written the day before the hackathon. The build plan is
-in [PLAN.md](PLAN.md). The companion itself is not in this repo.
+Status: a concept page written on Aug 8 2026, the day before the hackathon. The
+plan in [PLAN.md](PLAN.md) is from that day: its prices and vendor dates were
+checked on Aug 8 2026 and are not kept up to date. The companion itself is not
+in this repo.
 
 Say where you want to be. 60 seconds later you are there: walking, talking,
 clearing your head with someone who remembers you. Not a chatbot with a face.
@@ -25,8 +27,8 @@ state. That one contract is the whole demo.
   stretch, with the latency hidden inside the companion narrating the walk
 - Memory: persists across visits and opens the next conversation
 
-## Pitch page
+## The page
 
-`index.html` is the one-page pitch, including an interactive scene where the
+`index.html` is the 1-page concept, including an interactive scene where the
 world responds to the mood you pick. No build step, no dependencies: open it
 in a browser.
